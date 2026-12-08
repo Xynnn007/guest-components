@@ -103,7 +103,7 @@ aliyun = ["kms/aliyun"]
 aws = ["kms/aws"]
 
 # support coco-KBS (`cc_kbc`) to provide confidential resources
-kbs = ["dep:kbs_protocol", "kms/kbs"]
+kbs = ["dep:kbs_protocol"]
 
 # Binary RPC type
 bin = ["clap", "shadow-rs", "tracing-subscriber"]
