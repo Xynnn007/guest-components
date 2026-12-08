@@ -46,6 +46,7 @@ pub trait Kbc: Send + Sync {
     async fn get_resource(&mut self, _rid: ResourceUri) -> anyhow::Result<Vec<u8>>;
 }
 
+#[derive(Clone)]
 pub enum KbcClient {
     #[cfg(feature = "kbs")]
     Cc(Arc<Mutex<cc_kbc::CcKbc>>),

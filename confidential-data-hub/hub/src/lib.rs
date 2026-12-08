@@ -14,7 +14,6 @@ pub mod hub;
 pub mod config;
 pub use config::*;
 
-pub mod auth;
 pub mod image;
 pub mod key_resolver;
 pub mod secret;
