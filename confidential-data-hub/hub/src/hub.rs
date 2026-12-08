@@ -138,7 +138,7 @@ impl DataHub for Hub {
     async fn unwrap_key(&self, annotation_packet: &[u8]) -> Result<Vec<u8>> {
         info!("unwrap key called");
 
-        let lek = image::unwrap_key(annotation_packet).await?;
+        let lek = image::unwrap_key(annotation_packet, &self.key_resolver).await?;
         Ok(lek)
     }
 
