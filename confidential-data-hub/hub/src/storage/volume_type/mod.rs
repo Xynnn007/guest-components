@@ -43,12 +43,11 @@ pub enum KeyError {
 pub(crate) async fn get_plaintext_key(
     key_uri: &str,
     key_resolver: &KeyResolver,
-    _skip_verification: bool,
+    skip_verification: bool,
 ) -> std::result::Result<Zeroizing<Vec<u8>>, KeyError> {
     let key = if key_uri.starts_with("sealed.") {
         debug!("get key from sealed secret");
-        // secret 接口将在后续 PR 迁移；此阶段保留旧验证配置语义。
-        secret::unseal_secret(key_uri.as_bytes()).await?
+        secret::unseal_secret(key_uri.as_bytes(), skip_verification, key_resolver).await?
     } else {
         debug!("get key from {key_uri}");
         key_resolver

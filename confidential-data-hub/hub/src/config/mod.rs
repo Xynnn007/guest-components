@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 
-use std::{env, fs};
+use std::fs;
 
 use anyhow::*;
 use attestation_agent::config::aa_kbc_params::AaKbcParams;
@@ -220,28 +220,6 @@ impl CdhConfig {
 
 impl CdhConfig {
     pub fn set_configuration_envs(&self) -> Result<()> {
-        // 迁移完成前，保留旧 KMS/KBS 消费者所需的环境变量桥接。
-        if env::var("AA_KBC_PARAMS").is_err() {
-            let params = match &self.kbc {
-                KbcConfig::Kbs { url, .. } => format!("cc_kbc::{url}"),
-                KbcConfig::OfflineFs {} => "offline_fs_kbc::".to_string(),
-            };
-            env::set_var("AA_KBC_PARAMS", params);
-        }
-        if env::var("AA_SOCKET").is_err() {
-            env::set_var("AA_SOCKET", &self.aa.aa_socket);
-        }
-        if let KbcConfig::Kbs {
-            kbs_cert: Some(kbs_cert),
-            ..
-        } = &self.kbc
-        {
-            env::set_var("KBS_CERT", kbs_cert);
-        }
-
-        if self.skip_sealed_secret_verification {
-            env::set_var("SKIP_SEALED_SECRET_VERIFICATION", "true");
-        }
         // Only meaningful when an RPC server exposing the KeyProvider service
         // is compiled in. Library-only builds (e.g. cdh-oneshot) have no
         // UnwrapKey RPC listener, so a generated config would point ocicrypt-rs

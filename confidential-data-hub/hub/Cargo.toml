@@ -103,7 +103,7 @@ aliyun = ["kms/aliyun"]
 aws = ["kms/aws"]
 
 # support coco-KBS (`cc_kbc`) to provide confidential resources
-kbs = ["dep:kbs_protocol", "kms/kbs"]
+kbs = ["dep:kbs_protocol"]
 
 # Binary RPC type
 bin = ["clap", "shadow-rs", "tracing-subscriber"]
@@ -111,7 +111,7 @@ ttrpc = ["dep:ttrpc", "tokio/signal", "protos/ttrpc"]
 grpc = ["tonic", "tokio/signal", "protos/grpc"]
 
 # for the `secret` CLI
-cli = ["clap/derive", "tokio/rt-multi-thread", "tokio/sync", "tokio/macros"]
+cli = ["clap/derive", "tokio/rt-multi-thread", "tokio/sync", "tokio/macros", "tracing-subscriber"]
 
 # Statically compile OpenSSL. Used for musl builds only.
 openssl-vendored = ["attestation-agent/openssl-vendored"]
