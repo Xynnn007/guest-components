@@ -154,7 +154,12 @@ impl DataHub for Hub {
 
     async fn secure_mount(&self, storage: Storage) -> Result<String> {
         info!("secure mount called");
-        let res = storage.mount().await?;
+        let res = storage
+            .mount(
+                &self.key_resolver,
+                self.config.skip_sealed_secret_verification,
+            )
+            .await?;
         Ok(res)
     }
 
