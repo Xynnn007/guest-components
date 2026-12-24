@@ -20,6 +20,8 @@ use tokio::sync::Mutex;
 use crate::{Annotations, Error, Getter, Result};
 
 enum RealClient {
+    #[cfg(feature = "external-kbc")]
+    External(String),
     #[cfg(feature = "kbs")]
     Cc(cc_kbc::CcKbc),
     OfflineFs(offline_fs::OfflineFsKbc),
@@ -37,10 +39,20 @@ impl RealClient {
                 let aa_socket = env::var("AA_SOCKET").expect("must be initialized");
                 RealClient::Cc(cc_kbc::CcKbc::new(&params.uri, &aa_socket).await?)
             }
+            #[cfg(feature = "external-kbc")]
+            "external_kbc" if params.uri.starts_with("unix:///") => {
+                RealClient::External(params.uri)
+            }
+            #[cfg(feature = "external-kbc")]
+            "external_kbc" => {
+                return Err(Error::KbsClientError(
+                    "expected an absolute Unix socket URI".into(),
+                ));
+            }
             "offline_fs_kbc" => RealClient::OfflineFs(offline_fs::OfflineFsKbc::new().await?),
             others => {
                 return Err(Error::KbsClientError(format!(
-                    "unknown kbc name {others}, only support `cc_kbc`(feature `kbs`) and `offline_fs_kbc`."
+                    "unknown or disabled kbc {others}"
                 )));
             }
         };
@@ -82,6 +94,23 @@ impl Getter for KbcClient {
         match client {
             #[cfg(feature = "kbs")]
             RealClient::Cc(c) => c.get_resource(resource_uri).await,
+            #[cfg(feature = "external-kbc")]
+            RealClient::External(socket) => {
+                use protos::ttrpc::cdh::{kbc::GetResourceRequest, kbc_ttrpc::KbcServiceClient};
+                let conn = ttrpc::asynchronous::Client::connect(socket)
+                    .await
+                    .map_err(|e| Error::KbsClientError(format!("external KBC connect: {e}")))?;
+                let req = GetResourceRequest {
+                    resource_uri: resource_uri.whole_uri(),
+                    ..Default::default()
+                };
+                let ctx = ttrpc::context::with_timeout(5_000_000_000);
+                KbcServiceClient::new(conn)
+                    .get_resource(ctx, &req)
+                    .await
+                    .map(|reply| reply.resource)
+                    .map_err(|e| Error::KbsClientError(format!("external KBC RPC: {e}")))
+            }
             RealClient::OfflineFs(c) => c.get_resource(resource_uri).await,
         }
     }

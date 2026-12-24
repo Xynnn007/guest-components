@@ -7,6 +7,7 @@ edition = "2024"
 rust-version.workspace = true
 
 [dependencies]
+ttrpc = { workspace = true, features = ["async"], optional = true }
 anyhow.workspace = true
 async-trait.workspace = true
 attestation-agent = { path = "../../attestation-agent/attestation-agent", default-features = false }
@@ -42,6 +43,7 @@ tempfile.workspace = true
 tokio = { workspace = true, features = ["rt", "macros"] }
 
 [features]
+external-kbc = ["dep:ttrpc", "protos/ttrpc"]
 default = ["kbs"]
 
 aliyun = [

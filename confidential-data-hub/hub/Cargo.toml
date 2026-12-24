@@ -103,7 +103,7 @@ kbs = ["kms/kbs"]
 
 # Binary RPC type
 bin = ["clap", "shadow-rs", "tracing-subscriber"]
-ttrpc = ["dep:ttrpc", "tokio/signal", "protos/ttrpc"]
+ttrpc = ["kms/external-kbc", "dep:ttrpc", "tokio/signal", "protos/ttrpc"]
 grpc = ["tonic", "tokio/signal", "protos/grpc"]
 
 # for the `secret` CLI
