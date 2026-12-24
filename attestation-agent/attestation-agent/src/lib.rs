@@ -210,6 +210,41 @@ impl AttestationAgent {
 #[async_trait]
 impl AttestationAPIs for AttestationAgent {
     async fn get_token(&self, token_type: &str) -> Result<Vec<u8>> {
+        #[cfg(feature = "ttrpc")]
+        {
+            use protos::ttrpc::aa::{
+                attestation_token::GetAttestationTokenRequest,
+                attestation_token_ttrpc::AttestationTokenServiceClient,
+            };
+            let provider = self
+                .config
+                .read()
+                .await
+                .token_configs
+                .external
+                .get(token_type)
+                .cloned();
+            if let Some(provider) = provider {
+                anyhow::ensure!(
+                    provider.socket.starts_with("unix:///"),
+                    "expected an absolute Unix socket URI"
+                );
+                let client = ttrpc::asynchronous::Client::connect(&provider.socket)
+                    .await
+                    .context("connect to external token provider")?;
+                let req = GetAttestationTokenRequest {
+                    TokenType: token_type.into(),
+                    options: provider.options,
+                    ..Default::default()
+                };
+                let ctx = ttrpc::context::with_timeout(5_000_000_000);
+                return Ok(AttestationTokenServiceClient::new(client)
+                    .get_attestation_token(ctx, &req)
+                    .await
+                    .context("external token RPC")?
+                    .Token);
+            }
+        }
         let token_type = TokenType::from_str(token_type).context("Unsupported token type")?;
 
         match token_type {

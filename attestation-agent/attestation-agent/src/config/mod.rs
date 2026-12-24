@@ -100,6 +100,9 @@ impl Default for EventlogConfig {
 
 #[derive(Clone, Debug, Deserialize, PartialEq, Default)]
 pub struct TokenConfigs {
+    /// Named guest-local providers, indexed by token type.
+    #[serde(default)]
+    pub external: std::collections::HashMap<String, ExternalProvider>,
     /// This config item is used when `coco_as` feature is enabled.
     #[cfg(feature = "coco_as")]
     pub coco_as: Option<coco_as::CoCoASConfig>,
@@ -109,12 +112,20 @@ pub struct TokenConfigs {
     pub kbs: Option<kbs::KbsConfig>,
 }
 
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+pub struct ExternalProvider {
+    pub socket: String,
+    #[serde(default)]
+    pub options: std::collections::HashMap<String, String>,
+}
+
 impl TokenConfigs {
     pub fn from_kernel_cmdline() -> Self {
         #[cfg(feature = "kbs")]
         let kbs = kbs::KbsConfig::new().ok();
 
         Self {
+            external: Default::default(),
             #[cfg(feature = "coco_as")]
             coco_as: None,
             #[cfg(feature = "kbs")]
@@ -146,6 +157,7 @@ mod tests {
     #[case("config.example.toml",
     Config {
         token_configs: TokenConfigs {
+            external: Default::default(),
             #[cfg(feature = "coco_as")]
             coco_as: Some(crate::config::coco_as::CoCoASConfig {
                 url: "http://127.0.0.1:8000".to_string(),
@@ -188,6 +200,7 @@ M9QaC1mzQ/OStg==
     #[case("config.example.json",
     Config {
         token_configs: TokenConfigs {
+            external: Default::default(),
             #[cfg(feature = "coco_as")]
             coco_as: Some(crate::config::coco_as::CoCoASConfig {
                 url: "http://127.0.0.1:8000".to_string(),
@@ -231,6 +244,7 @@ M9QaC1mzQ/OStg==
     "test/config1.toml",
     Config {
         token_configs: TokenConfigs {
+            external: Default::default(),
             #[cfg(feature = "coco_as")]
             coco_as: Some(crate::config::coco_as::CoCoASConfig {
                 url: "http://127.0.0.1:8000".to_string(),
@@ -252,6 +266,7 @@ M9QaC1mzQ/OStg==
     "test/config2.toml",
     Config {
         token_configs: TokenConfigs {
+            external: Default::default(),
             #[cfg(feature = "coco_as")]
             coco_as: None,
             #[cfg(feature = "kbs")]
@@ -271,6 +286,7 @@ M9QaC1mzQ/OStg==
     "test/config7.toml",
     Config {
         token_configs: TokenConfigs {
+            external: Default::default(),
             #[cfg(feature = "coco_as")]
             coco_as: None,
             #[cfg(feature = "kbs")]
@@ -290,6 +306,7 @@ M9QaC1mzQ/OStg==
     "test/config4.toml", 
     Config {
         token_configs: TokenConfigs {
+            external: Default::default(),
             #[cfg(feature = "coco_as")]
             coco_as: None,
             #[cfg(feature = "kbs")]
@@ -304,6 +321,7 @@ M9QaC1mzQ/OStg==
     "test/config5.toml", 
     Config {
         token_configs: TokenConfigs {
+            external: Default::default(),
             #[cfg(feature = "coco_as")]
             coco_as: None,
             #[cfg(feature = "kbs")]
@@ -318,6 +336,7 @@ M9QaC1mzQ/OStg==
         "test/config6.toml", 
         Config {
             token_configs: TokenConfigs {
+                external: Default::default(),
                 #[cfg(feature = "coco_as")]
                 coco_as: None,
                 #[cfg(feature = "kbs")]
