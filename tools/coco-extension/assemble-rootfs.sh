@@ -77,7 +77,7 @@ build_dir="${repo_root_dir}/target/${rust_arch}-unknown-linux-${LIBC}/release"
 build_guest_components() {
 	info "Building guest components (ARCH=${ARCH} LIBC=${LIBC} ATTESTER=${ATTESTER})"
 
-	make -C "${repo_root_dir}" build \
+	make -C "${repo_root_dir}" build build-validator \
 		TEE_PLATFORM="${TEE_PLATFORM}" \
 		ARCH="${ARCH}" \
 		LIBC="${LIBC}" \
@@ -87,7 +87,7 @@ build_guest_components() {
 	# Strip to keep the extension image small; the debug info is not shippable.
 	local strip_bin="strip"
 	command -v "${strip_bin}" >/dev/null 2>&1 || die "strip not found"
-	for bin in confidential-data-hub attestation-agent api-server-rest; do
+	for bin in confidential-data-hub attestation-agent api-server-rest initdata-validator; do
 		"${strip_bin}" "${build_dir}/${bin}"
 	done
 }
@@ -187,6 +187,7 @@ install_guest_components() {
 		LIBC="${LIBC}" \
 		DESTDIR="${ROOTFS_DIR}/usr/local/bin"
 
+	install -m0755 "${build_dir}/initdata-validator" "${ROOTFS_DIR}/usr/local/bin/"
 	build_nvidia_attestation_agent
 	install_cryptsetup
 

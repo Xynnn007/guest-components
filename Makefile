@@ -72,6 +72,9 @@ $(AA_BINARY):
 	@echo build $(AA) for $(TEE_PLATFORM)
 	cd $(AA) && $(MAKE) ttrpc=true ARCH=$(ARCH) LIBC=$(LIBC) ATTESTER=$(ATTESTER)
 
+.PHONY: build-validator
+build-validator: $(VALIDATOR_BINARY)
+
 $(VALIDATOR_BINARY):
 	@echo build $(VALIDATOR) for $(TEE_PLATFORM)
 	cd $(AA) && $(MAKE) initdata-validator ARCH=$(ARCH) LIBC=$(LIBC) ATTESTER=$(ATTESTER)
